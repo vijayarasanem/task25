@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Advanced JS User App</title>
+
+<style>
+  :root {
+    --bg: #1e1e2f;
+    --card: #2c2c3e;
+    --text: #fff;
+    --accent: #00d4ff;
+  }
+
+  body.light {
+    --bg: #f4f4f4;
+    --card: #ffffff;
+    --text: #222;
+    --accent: #0072ff;
+  }
+
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+
+    transition: 0.3s;
+  }
+
+  .container {
+    width: 100%;
+    max-width: 500px;
+    padding: 20px;
+  }
+
+  .card {
+    background: var(--card);
+    padding: 25px;
+    border-radius: 20px;
+    box-shadow: 0 0  10px 10px rgba(10, 188, 232, 0.3);
+
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  h2 {
+    text-align: center;
+    color: var(--accent);
+    margin-bottom: 10px;
+  }
+
+  input {
+    width: 100%;
+    padding: 12px;
+    margin: 5px 0;
+    border-radius: 10px;
+    border: none;
+    outline: none;
+    box-sizing: border-box;
+  }
+
+  button {
+    width: 100%;
+    padding: 12px;
+    border: none;
+    border-radius: 20px;
+    background: var(--accent);
+    color: rgb(12, 0, 0);
+    cursor: pointer;
+    margin-top: 10px;
+    transition: 0.3s;
+  }
+
+  button:hover {
+    transform: scale(1.05);
+  }
+
+  .users {
+    margin-top: 20px;
+  }
+
+  .user {
+    background: rgba(0,0,0,0.2);
+    padding: 12px;
+    margin: 10px 0;
+    border-radius: 12px;
+    animation: fadeIn 0.4s ease;
+  }
+
+  @keyframes fadeIn {
+    from {opacity: 0; transform: translateY(10px);}
+    to {opacity: 1; transform: translateY(0);}
+  }
+
+  .top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+  }
+
+  #error {
+    color: red;
+    margin-top: 10px;
+  }
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <div class="top-bar">
+    <h3>Data Collections</h3>
+    <button onclick="toggleTheme()">Toggle Theme</button>
+  </div>
+
+  <div class="card">
+    <h2>Enter Your Details</Details></h2>
+
+    <input type="text" id="name" placeholder="Enter Name">
+    <input type="email" id="email" placeholder="Enter Email">
+    <input type="number" id="age" placeholder="Enter Age">
+
+    <button onclick="addUser()">Add User</button>
+
+    <div id="error"></div>
+  </div>
+
+  <div class="users" id="userList"></div>
+
+</div>
+
+<script>
+  const userList = document.getElementById("userList");
+  const errorBox = document.getElementById("error");
+
+  let users = JSON.parse(localStorage.getItem("users")) || [];
+
+  // Function with default parameters
+  const createUser = (name = "Guest", email = "noemail@gmail.com", age = 18) => {
+    return {
+      name,
+      email,
+      age,
+      message: `👋 Hello ${name}, your email is ${email} and you are ${age} years old 🚀`
+    };
+  };
+
+  // Email validation
+  const isValidEmail = (email) => {
+    const pattern = /^[^ ]+@[^ ]+\.[a-z]{2,3}$/;
+    return pattern.test(email);
+  };
+
+  const renderUsers = () => {
+    userList.innerHTML = "";
+
+    users.forEach((user, index) => {
+      const div = document.createElement("div");
+      div.className = "user";
+
+      div.innerHTML = `
+        <strong>${user.name}</strong><br>
+        📧 ${user.email}<br>
+        Age: ${user.age}<br>
+        <small>${user.message}</small><br>
+        <button onclick="deleteUser(${index})">Delete</button>
+      `;
+
+      userList.appendChild(div);
+    });
+  };
+
+  const addUser = () => {
+    const name = document.getElementById("name").value.trim();
+    const email = document.getElementById("email").value.trim();
+    const age = parseInt(document.getElementById("age").value);
+
+    errorBox.innerText = "";
+
+    if (!name || !email || !age) {
+      errorBox.innerText = "⚠️ All fields are required!";
+      return;
+    }
+
+    if (!isValidEmail(email)) {
+      errorBox.innerText = "⚠️ Enter a valid email!";
+      return;
+    }
+
+    if (age <= 0) {
+      errorBox.innerText = "⚠️ Age must be positive!";
+      return;
+    }
+
+    const newUser = createUser(name, email, age);
+
+    users.push(newUser);
+    localStorage.setItem("users", JSON.stringify(users));
+
+    renderUsers();
+
+    document.getElementById("name").value = "";
+    document.getElementById("email").value = "";
+    document.getElementById("age").value = "";
+  };
+
+  const deleteUser = (index) => {
+    users.splice(index, 1);
+    localStorage.setItem("users", JSON.stringify(users));
+    renderUsers();
+  };
+
+  const toggleTheme = () => {
+    document.body.classList.toggle("light");
+  };
+
+  // Initial render
+  renderUsers();
+</script>
+
+</body>
+</html>
